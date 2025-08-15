@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Horizon Bank | Premium Digital Banking</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+        .gradient-bg {
+            background: linear-gradient(135deg, #0f2a6d 0%, #3a5fcf 100%);
+        }
+        .shake {
+            animation: shake 0.5s;
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+            20%, 40%, 60%, 80% { transform: translateX(5px); }
+        }
+        .account-locked-banner {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background-color: #ef4444;
+            color: white;
+            padding: 12px;
+            text-align: center;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+            transform: translateY(-100%);
+            transition: transform 0.3s ease-out;
+        }
+        .account-locked-banner.show {
+            transform: translateY(0);
+        }
+        .floating {
+            animation: float 3s ease-in-out infinite;
+        }
+        .input-highlight {
+            transition: all 0.3s ease;
+        }
+        .input-highlight:focus {
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.5);
+        }
+        .password-strength {
+            height: 4px;
+            transition: all 0.3s ease;
+        }
+        .security-tip {
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all 0.3s ease;
+        }
+        .security-tip.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans antialiased">
+    <!-- Account Locked Banner -->
+    <div id="accountLockedBanner" class="account-locked-banner">
+        <div class="container mx-auto flex flex-col items-center justify-center">
+            <div class="flex items-center mb-2">
+                <i class="fas fa-lock mr-3"></i>
+                <span class="font-medium">Your account has been locked due to suspected fraudulent activity.</span>
+            </div>
+            <div class="text-sm">
+                For your security, please contact support immediately at <span class="font-bold">(312) 244-5391</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Login Screen -->
+    <div id="loginScreen" class="fixed inset-0 flex items-center justify-center gradient-bg z-50">
+        <div class="relative w-full px-4">
+            <div class="absolute -top-20 left-1/2 transform -translate-x-1/2 floating">
+                <div class="w-24 h-24 bg-white bg-opacity-10 rounded-full flex items-center justify-center">
+                    <div class="w-20 h-20 bg-white bg-opacity-20 rounded-full flex items-center justify-center">
+                        <div class="w-16 h-16 bg-white rounded-full flex items-center justify-center text-blue-600 font-bold text-3xl">H</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-white p-6 sm:p-8 rounded-2xl shadow-2xl w-full max-w-md mt-20 mx-auto">
+                <div class="flex justify-center mb-6 sm:mb-8">
+                    <div class="flex items-center">
+                        <span class="text-2xl sm:text-3xl font-bold text-blue-800">HORIZON</span>
+                        <span class="text-2xl sm:text-3xl font-bold text-gray-800">BANK</span>
+                    </div>
+                </div>
+                
+                <div class="space-y-4 sm:space-y-6">
+                    <div>
+                        <label for="username" class="block text-gray-700 mb-2 font-medium">Username</label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <i class="fas fa-user text-gray-400"></i>
+                            </div>
+                            <input type="text" id="username" class="w-full pl-10 pr-4 py-2 sm:py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent input-highlight" placeholder="Enter your username">
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label for="password" class="block text-gray-700 mb-2 font-medium">Password</label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <i class="fas fa-lock text-gray-400"></i>
+                            </div>
+                            <input type="password" id="password" class="w-full pl-10 pr-4 py-2 sm:py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent input-highlight" placeholder="Enter your password">
+                            <button id="togglePassword" class="absolute inset-y-0 right-0 pr-3 flex items-center">
+                                <i class="fas fa-eye text-gray-400 hover:text-gray-600"></i>
+                            </button>
+                        </div>
+                        <div id="passwordStrength" class="mt-2 flex space-x-1 hidden">
+                            <div class="password-strength w-1/4 rounded-full bg-gray-200"></div>
+                            <div class="password-strength w-1/4 rounded-full bg-gray-200"></div>
+                            <div class="password-strength w-1/4 rounded-full bg-gray-200"></div>
+                            <div class="password-strength w-1/4 rounded-full bg-gray-200"></div>
+                        </div>
+                    </div>
+                    
+                    <div id="securityTip" class="security-tip bg-blue-50 text-blue-800 text-sm p-3 rounded-lg hidden">
+                        <div class="flex items-start">
+                            <i class="fas fa-shield-alt mt-1 mr-2"></i>
+                            <div>
+                                <strong>Security Tip:</strong> Never share your password with anyone. Horizon Bank will never ask for your password via email or phone.
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center">
+                            <input id="rememberMe" type="checkbox" class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded">
+                            <label for="rememberMe" class="ml-2 block text-sm text-gray-700">Remember this device</label>
+                        </div>
+                        <a href="#" class="text-sm text-blue-600 hover:underline">Forgot password?</a>
+                    </div>
+                    
+                    <button id="loginBtn" class="w-full bg-gradient-to-r from-blue-600 to-blue-700 text-white py-3 rounded-xl font-semibold hover:from-blue-700 hover:to-blue-800 transition duration-300 shadow-md flex items-center justify-center">
+                        <span id="loginText">Sign In</span>
+                        <span id="loginSpinner" class="hidden ml-2">
+                            <i class="fas fa-spinner fa-spin"></i>
+                        </span>
+                    </button>
+                    
+                    <div class="text-center text-sm text-gray-600">
+                        New to Horizon Bank? <a href="#" class="text-blue-600 font-medium hover:underline">Open an account</a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="text-center text-white text-xs mt-6 opacity-80">
+                <p>©️ 2023 Horizon Bank. All rights reserved.</p>
+                <p class="mt-1">FDIC insured up to $250,000</p>
+                <p class="mt-1">Contact Support: <span class="font-medium">(312) 244-5391</span></p>
+            </div>
+            
+            <!-- Security Badges -->
+            <div class="flex justify-center mt-6 space-x-6">
+                <div class="bg-white bg-opacity-20 p-2 rounded-lg">
+                    <i class="fas fa-lock text-white text-xl"></i>
+                </div>
+                <div class="bg-white bg-opacity-20 p-2 rounded-lg">
+                    <i class="fas fa-shield-alt text-white text-xl"></i>
+                </div>
+                <div class="bg-white bg-opacity-20 p-2 rounded-lg">
+                    <i class="fas fa-fingerprint text-white text-xl"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Password visibility toggle
+        document.getElementById('togglePassword').addEventListener('click', function() {
+            const passwordInput = document.getElementById('password');
+            const icon = this.querySelector('i');
+            
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                icon.classList.replace('fa-eye', 'fa-eye-slash');
+            } else {
+                passwordInput.type = 'password';
+                icon.classList.replace('fa-eye-slash', 'fa-eye');
+            }
+        });
+
+        // Password strength indicator
+        document.getElementById('password').addEventListener('input', function(e) {
+            const password = e.target.value;
+            const strengthIndicator = document.getElementById('passwordStrength');
+            const bars = strengthIndicator.querySelectorAll('.password-strength');
+            
+            if (password.length > 0) {
+                strengthIndicator.classList.remove('hidden');
+                
+                // Reset all bars
+                bars.forEach(bar => {
+                    bar.classList.remove('bg-red-500', 'bg-yellow-500', 'bg-green-500');
+                    bar.classList.add('bg-gray-200');
+                });
+                
+                // Check password strength
+                let strength = 0;
+                
+                // Length check
+                if (password.length >= 8) strength++;
+                if (password.length >= 12) strength++;
+                
+                // Complexity checks
+                if (/[A-Z]/.test(password)) strength++;
+                if (/[0-9]/.test(password)) strength++;
+                if (/[^A-Za-z0-9]/.test(password)) strength++;
+                
+                // Cap at 4 for our 4 bars
+                strength = Math.min(strength, 4);
+                
+                // Update bars
+                for (let i = 0; i < strength; i++) {
+                    if (strength <= 2) {
+                        bars[i].classList.remove('bg-gray-200');
+                        bars[i].classList.add('bg-red-500');
+                    } else if (strength === 3) {
+                        bars[i].classList.remove('bg-gray-200');
+                        bars[i].classList.add('bg-yellow-500');
+                    } else {
+                        bars[i].classList.remove('bg-gray-200');
+                        bars[i].classList.add('bg-green-500');
+                    }
+                }
+            } else {
+                strengthIndicator.classList.add('hidden');
+            }
+        });
+
+        // Show security tip when password field is focused
+        document.getElementById('password').addEventListener('focus', function() {
+            const securityTip = document.getElementById('securityTip');
+            securityTip.classList.remove('hidden');
+            setTimeout(() => {
+                securityTip.classList.add('show');
+            }, 10);
+        });
+
+        // Hide security tip when password field is blurred
+        document.getElementById('password').addEventListener('blur', function() {
+            const securityTip = document.getElementById('securityTip');
+            securityTip.classList.remove('show');
+            setTimeout(() => {
+                securityTip.classList.add('hidden');
+            }, 300);
+        });
+
+        // Handle form submission
+        document.getElementById('password').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                lockAccount();
+            }
+        });
+
+        document.getElementById('loginBtn').addEventListener('click', function(e) {
+            e.preventDefault();
+            
+            // Show loading spinner
+            document.getElementById('loginText').classList.add('hidden');
+            document.getElementById('loginSpinner').classList.remove('hidden');
+            
+            // Simulate login attempt
+            setTimeout(() => {
+                lockAccount();
+                
+                // Hide loading spinner
+                document.getElementById('loginText').classList.remove('hidden');
+                document.getElementById('loginSpinner').classList.add('hidden');
+            }, 1000);
+        });
+
+        // Function to lock account and show banner
+        function lockAccount() {
+            // Show the locked account banner
+            const banner = document.getElementById('accountLockedBanner');
+            banner.classList.add('show');
+            
+            // Shake the login form for emphasis
+            const loginForm = document.querySelector('.bg-white.p-6.rounded-2xl');
+            loginForm.classList.add('shake');
+            setTimeout(() => {
+                loginForm.classList.remove('shake');
+            }, 500);
+            
+            // Clear the password field
+            document.getElementById('password').value = '';
+            
+            // Hide the banner after 5 seconds
+            setTimeout(() => {
+                banner.classList.remove('show');
+            }, 5000);
+        }
+    </script>
+</body>
+</html>
